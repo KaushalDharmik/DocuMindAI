@@ -24,6 +24,7 @@ class QuestionRequest(BaseModel):
 
 class AnswerResponse(BaseModel):
     answer: str
+    confidence: str
     sources: list
 
 
@@ -31,10 +32,24 @@ class AnswerResponse(BaseModel):
 
 @app.post("/ask", response_model=AnswerResponse)
 def ask_rag(request: QuestionRequest):
-    answer, sources = ask_question(request.question)
+    answer, sources, confidence = ask_question(request.question)
+
+    formatted_sources = []
+    for src in sources:
+        page = src.get("page", "Unknown")
+        if isinstance(page, int):
+            page += 1
+
+        formatted_sources.append({
+            "document": src.get("document_name", "Unknown"),
+            "page": page,
+            "section": src.get("section", "N/A")
+        })
+
     return {
         "answer": answer,
-        "sources": sources
+        "confidence": confidence,
+        "sources": formatted_sources
     }
 
 

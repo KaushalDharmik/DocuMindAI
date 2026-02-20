@@ -10,6 +10,9 @@ def load_single_pdf(file_path: str):
     """
     loader = PyPDFLoader(file_path)
     documents = loader.load()
+    filename = os.path.basename(file_path)
+    for doc in documents:
+        doc.metadata["document_name"] = filename
     return documents
 
 
